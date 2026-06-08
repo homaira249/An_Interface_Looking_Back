@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOOKING BACK — Experimental HCI Telemetry &amp; Reflection</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Architectural Lab Bar -->
+    <header class="lab-header">
+      <div class="lab-brand">
+        <span class="status-dot" id="tracking-indicator" aria-hidden="true"></span>
+        <span class="brand-title">LOOKING BACK</span>
+        <span class="brand-tag">HCI EXPERIMENT // v1.0</span>
+      </div>
+
+      <div class="header-telemetry" id="header-telemetry" aria-live="polite">
+        <span class="tele-item">PHASE: <strong id="hud-phase">BRIEFING</strong></span>
+        <span class="tele-sep">/</span>
+        <span class="tele-item">EVENTS: <strong id="hud-events">0</strong></span>
+        <span class="tele-sep">/</span>
+        <span class="tele-item">ELAPSED: <strong id="hud-time">00.0s</strong></span>
+        <button type="button" class="btn-ghost btn-xs" id="toggle-hud-visibility" title="Toggle live telemetry readout">
+          HIDE HUD
+        </button>
+      </div>
+    </header>
+
+  </div>
+</body>
+</html>
