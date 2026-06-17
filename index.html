@@ -28,6 +28,73 @@
       </div>
     </header>
 
+    <!-- PHASE 1: INTRO / BRIEFING -->
+    <main id="stage-intro" class="stage stage--active">
+      <section class="intro-grid">
+        <div class="intro-hero">
+          <p class="eyebrow">EXPERIMENTAL HUMAN–COMPUTER INTERACTION</p>
+          <h1>Making invisible digital behaviour visible.</h1>
+          <p class="lead">
+            Every click is preceded by micro-hesitations, visual detours, hover comparisons, and
+            subtle interface nudges. <strong>LOOKING BACK</strong> invites you through six short
+            decision-making trials while recording how you move—not just what you choose.
+          </p>
+
+          <div class="intro-actions">
+            <button type="button" class="btn-primary btn-lg" id="btn-start-experiment">
+              Begin Decision Activity
+              <span class="arrow" aria-hidden="true">&rarr;</span>
+            </button>
+            <button type="button" class="btn-secondary" id="btn-load-sample">
+              Explore Sample Telemetry
+            </button>
+          </div>
+
+          <p class="privacy-note">
+            <span class="mono-badge">LOCAL-ONLY</span>
+            All cursor coordinates, hover durations, and timestamps stay strictly in browser memory. Nothing is transmitted or stored externally.
+          </p>
+        </div>
+
+        <aside class="intro-spec-card">
+          <div class="spec-header">
+            <span class="mono-label">OBSERVATION PROTOCOL</span>
+            <span class="mono-label">6 TRIALS · ~2 MIN</span>
+          </div>
+          <ul class="spec-list">
+            <li>
+              <span class="spec-index">01</span>
+              <div>
+                <strong>Cursor Heatmaps &amp; Trajectories</strong>
+                <p>Spatial density, velocity shifts, and path detours across the decision field.</p>
+              </div>
+            </li>
+            <li>
+              <span class="spec-index">02</span>
+              <div>
+                <strong>Hover Durations &amp; Ghost Attention</strong>
+                <p>How long your pointer lingered on options you ultimately rejected.</p>
+              </div>
+            </li>
+            <li>
+              <span class="spec-index">03</span>
+              <div>
+                <strong>Hesitation &amp; Click Distribution</strong>
+                <p>Pause clusters, decision latency, and spatial distribution of commitments.</p>
+              </div>
+            </li>
+            <li>
+              <span class="spec-index">04</span>
+              <div>
+                <strong>Interaction Timeline &amp; Reflection</strong>
+                <p>Time-scrubbed replay paired with your own self-perception calibration.</p>
+              </div>
+            </li>
+          </ul>
+        </aside>
+      </section>
+    </main>
+
   </div>
 </body>
 </html>
