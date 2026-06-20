@@ -95,6 +95,169 @@
       </section>
     </main>
 
+    <!-- PHASE 2: INTERACTIVE DECISION-MAKING ACTIVITY -->
+    <main id="stage-activity" class="stage" hidden>
+      <div class="activity-topbar">
+        <div class="progress-meta">
+          <span class="mono-label" id="trial-counter">TRIAL 01 / 06</span>
+          <span class="trial-category" id="trial-category">INTERFACE NUDGE</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="trial-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Tracked Coordinate Stage -->
+      <section class="trial-surface" id="trial-surface" aria-label="Decision activity workspace">
+        <div id="trial-content" class="trial-content"></div>
+      </section>
+    </main>
+
+    <!-- PHASE 3: LOOKING BACK — BEHAVIOURAL TELEMETRY & REFLECTION -->
+    <main id="stage-reflection" class="stage" hidden>
+      <div class="reflection-header">
+        <div>
+          <p class="eyebrow">POST-ACTIVITY TELEMETRY &amp; REFLECTION</p>
+          <h2>Looking Back at Your Behaviour</h2>
+        </div>
+        <div class="reflection-actions">
+          <button type="button" class="btn-secondary" id="btn-export-md">Export Reflection (.md)</button>
+          <button type="button" class="btn-secondary" id="btn-export-json">Export Raw JSON</button>
+          <button type="button" class="btn-primary" id="btn-restart">New Session</button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Strip -->
+      <section class="kpi-strip" id="kpi-strip" aria-label="Session behavioral summary"></section>
+
+      <!-- Trial Scope Filter -->
+      <nav class="trial-tabs" id="reflection-trial-tabs" aria-label="Filter telemetry by trial"></nav>
+
+      <!-- Main Visualization Grid -->
+      <section class="viz-grid">
+        <!-- Left/Main: Spatial Heatmap & Replay Canvas -->
+        <article class="viz-card viz-card--wide">
+          <div class="viz-card-header">
+            <div>
+              <h3>Spatial Cursor Heatmap &amp; Trajectory</h3>
+              <p class="viz-subtitle" id="heatmap-subtitle">
+                Thermal density of pointer dwell combined with velocity-encoded movement path and element outlines.
+              </p>
+            </div>
+            <div class="layer-toggles" role="group" aria-label="Canvas overlay layers">
+              <label class="toggle-chip"><input type="checkbox" id="layer-heatmap" checked /> Heatmap</label>
+              <label class="toggle-chip"><input type="checkbox" id="layer-path" checked /> Trajectory</label>
+              <label class="toggle-chip"><input type="checkbox" id="layer-dwells" checked /> Hesitations</label>
+              <label class="toggle-chip"><input type="checkbox" id="layer-clicks" checked /> Clicks</label>
+              <label class="toggle-chip"><input type="checkbox" id="layer-wireframes" checked /> UI Geometry</label>
+            </div>
+          </div>
+
+          <div class="canvas-frame">
+            <canvas id="heatmap-canvas" width="960" height="540"></canvas>
+            <div class="canvas-legend">
+              <span class="legend-item"><i class="swatch swatch--heat"></i> Dwell Density</span>
+              <span class="legend-item"><i class="swatch swatch--path"></i> Cursor Path</span>
+              <span class="legend-item"><i class="swatch swatch--dwell"></i> Hesitation (&ge;500ms)</span>
+              <span class="legend-item"><i class="swatch swatch--click"></i> Click Event</span>
+            </div>
+          </div>
+
+          <!-- Replay Controls & Timeline Scrubber -->
+          <div class="replay-bar">
+            <div class="replay-buttons">
+              <button type="button" class="btn-secondary btn-sm" id="btn-replay-toggle">Play Replay</button>
+              <button type="button" class="btn-ghost btn-sm" id="btn-replay-reset">Reset</button>
+              <select id="replay-speed" class="select-sm" aria-label="Replay speed">
+                <option value="0.5">0.5&times;</option>
+                <option value="1" selected>1&times;</option>
+                <option value="2">2&times;</option>
+                <option value="4">4&times;</option>
+              </select>
+            </div>
+            <div class="replay-scrubber-wrap">
+              <input type="range" id="timeline-scrubber" min="0" max="1000" value="1000" aria-label="Timeline scrubber" />
+              <span class="mono-label" id="replay-time-readout">00.0s / 00.0s</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Timeline SVG Panel -->
+        <article class="viz-card viz-card--wide">
+          <div class="viz-card-header">
+            <div>
+              <h3>Interaction Timeline</h3>
+              <p class="viz-subtitle">
+                Chronological stream of cursor velocity, hover spans, hesitation gaps, and click commitments. Click anywhere on the timeline to seek.
+              </p>
+            </div>
+            <span class="mono-label" id="timeline-scope-label">FULL SESSION</span>
+          </div>
+          <div class="svg-container" id="timeline-svg-wrap">
+            <svg id="timeline-svg" viewBox="0 0 960 210" preserveAspectRatio="none" role="img" aria-label="Interaction timeline chart"></svg>
+          </div>
+        </article>
+
+        <!-- Hover Durations & Ghost Attention -->
+        <article class="viz-card">
+          <div class="viz-card-header">
+            <div>
+              <h3>Hover Durations &amp; Unchosen Attention</h3>
+              <p class="viz-subtitle">Time spent hovering over each interactive target.</p>
+            </div>
+          </div>
+          <div id="hover-breakdown" class="hover-breakdown"></div>
+        </article>
+
+        <!-- Click Distribution & Calibration -->
+        <article class="viz-card">
+          <div class="viz-card-header">
+            <div>
+              <h3>Click Distribution &amp; Self-Calibration</h3>
+              <p class="viz-subtitle">Spatial quadrant distribution and perceived vs. measured behaviour.</p>
+            </div>
+          </div>
+          <div class="distribution-split">
+            <svg id="click-dist-svg" viewBox="0 0 260 180" role="img" aria-label="Click spatial distribution"></svg>
+            <div id="calibration-panel" class="calibration-panel"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Behavioural Insights & Guided Reflection -->
+      <section class="reflection-section">
+        <div class="viz-card">
+          <div class="viz-card-header">
+            <div>
+              <h3>Observed Interaction Patterns</h3>
+              <p class="viz-subtitle">Automated observations derived from your movement, hesitation, and choice telemetry.</p>
+            </div>
+          </div>
+          <div id="insights-grid" class="insights-grid"></div>
+        </div>
+
+        <div class="viz-card">
+          <div class="viz-card-header">
+            <div>
+              <h3>Guided Reflection</h3>
+              <p class="viz-subtitle">Pause to examine what your micro-behaviours reveal about everyday digital habits.</p>
+            </div>
+          </div>
+          <div id="reflection-prompts" class="reflection-prompts"></div>
+          <div class="journal-box">
+            <label for="reflection-notes" class="mono-label">PERSONAL REFLECTION NOTES (INCLUDED IN MARKDOWN EXPORT)</label>
+            <textarea id="reflection-notes" rows="4" placeholder="What surprised you about your cursor paths, hover times, or response to visual nudges?"></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
+
+  <!-- Scripts loaded in dependency order (works both over file:// and http://) -->
+  <script defer src="src/tracker.js"></script>
+  <script defer src="src/trials.js"></script>
+  <script defer src="src/visualizations.js"></script>
+  <script defer src="src/reflection.js"></script>
+  <script defer src="src/app.js"></script>
 </body>
 </html>
