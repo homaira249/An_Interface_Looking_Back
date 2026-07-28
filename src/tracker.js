@@ -154,5 +154,213 @@
       this.currentTrialId = null;
     }
 
+    _toNormalized(clientX, clientY) {
+      const rect = this.surfaceEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return { nx: 0.5, ny: 0.5 };
+      return {
+        nx: clamp01((clientX - rect.left) / rect.width),
+        ny: clamp01((clientY - rect.top) / rect.height)
+      };
+    }
+
+    _handlePointerMove(e) {
+      if (!this.isRecording || !this.currentTrialId) return;
+      const t = this.now();
+      if (t - this.lastMoveTime < 18) return; // ~55 Hz sampling cap
+
+      const { nx, ny } = this._toNormalized(e.clientX, e.clientY);
+      let speed = 0;
+      if (this.lastPoint) {
+        const dt = Math.max(1, t - this.lastPoint.t) / 1000;
+        const dx = (nx - this.lastPoint.nx) * REF_WIDTH;
+        const dy = (ny - this.lastPoint.ny) * REF_HEIGHT;
+        speed = Math.hypot(dx, dy) / dt; // px/s in 960x540 space
+      }
+
+      this.lastMoveTime = t;
+      this.lastPoint = { nx, ny, t };
+
+      this.events.push({
+        type: "move",
+        t,
+        trialId: this.currentTrialId,
+        nx,
+        ny,
+        speed: Math.min(speed, 4500),
+        targetId: this.activeHover ? this.activeHover.targetId : null,
+        targetLabel: this.activeHover ? this.activeHover.targetLabel : null
+      });
+      this._emitUpdate();
+    }
+
+    _handlePointerDown(e) {
+      if (!this.isRecording || !this.currentTrialId) return;
+      const t = this.now();
+      this._lastPointerDownT = t;
+      const { nx, ny } = this._toNormalized(e.clientX, e.clientY);
+      const tracked = e.target.closest("[data-track-id]");
+      const targetId = tracked ? tracked.getAttribute("data-track-id") : "surface-background";
+      const targetLabel = tracked
+        ? tracked.getAttribute("data-track-label") || targetId
+        : "Empty Canvas";
+
+      const clickRec = {
+        t,
+        trialId: this.currentTrialId,
+        nx,
+        ny,
+        targetId,
+        targetLabel
+      };
+      this.clicks.push(clickRec);
+      this.events.push({
+        type: "click",
+        t,
+        trialId: this.currentTrialId,
+        nx,
+        ny,
+        speed: 0,
+        targetId,
+        targetLabel
+      });
+      this._emitUpdate();
+    }
+
+    _handleClick(e) {
+      // Record keyboard-triggered activations (Enter/Space) that do not emit pointerdown
+      if (!this.isRecording || !this.currentTrialId) return;
+      const t = this.now();
+      if (e.detail !== 0 || t - this._lastPointerDownT < 80) return;
+
+      const tracked = e.target.closest("[data-track-id]");
+      if (!tracked) return;
+      const rect = tracked.getBoundingClientRect();
+      const { nx, ny } = this._toNormalized(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      const targetId = tracked.getAttribute("data-track-id");
+      const targetLabel = tracked.getAttribute("data-track-label") || targetId;
+
+      const clickRec = {
+        t,
+        trialId: this.currentTrialId,
+        nx,
+        ny,
+        targetId,
+        targetLabel
+      };
+      this.clicks.push(clickRec);
+      this.events.push({
+        type: "click",
+        t,
+        trialId: this.currentTrialId,
+        nx,
+        ny,
+        speed: 0,
+        targetId,
+        targetLabel
+      });
+      this._emitUpdate();
+    }
+
+    _handlePointerLeave() {
+      if (!this.isRecording || !this.currentTrialId) return;
+      const t = this.now();
+      this._closeActiveHover(t);
+      this.events.push({
+        type: "leave",
+        t,
+        trialId: this.currentTrialId,
+        nx: null,
+        ny: null,
+        speed: 0,
+        targetId: null,
+        targetLabel: null
+      });
+    }
+
+    _handlePointerOver(e) {
+      if (!this.isRecording || !this.currentTrialId) return;
+      const tracked = e.target.closest("[data-track-id]");
+      if (!tracked) return;
+      const targetId = tracked.getAttribute("data-track-id");
+      if (this.activeHover && this.activeHover.targetId === targetId) return;
+
+      const t = this.now();
+      this._closeActiveHover(t);
+      this.activeHover = {
+        trialId: this.currentTrialId,
+        targetId,
+        targetLabel: tracked.getAttribute("data-track-label") || targetId,
+        startT: t
+      };
+    }
+
+    _handlePointerOut(e) {
+      if (!this.isRecording || !this.activeHover) return;
+      const currentTarget = e.target.closest("[data-track-id]");
+      if (!currentTarget) return; // pointer left a non-tracked element — ignore
+      const currentId = currentTarget.getAttribute("data-track-id");
+      if (currentId !== this.activeHover.targetId) return; // leaving a different element — ignore
+      const related = e.relatedTarget ? e.relatedTarget.closest("[data-track-id]") : null;
+      const relatedId = related ? related.getAttribute("data-track-id") : null;
+      // Only close the hover if the pointer is not moving into another child of the same tracked element
+      if (relatedId !== this.activeHover.targetId) {
+        this._closeActiveHover(this.now());
+      }
+    }
+
+    _handleKeyDown(e) {
+      if (!this.isRecording || !this.currentTrialId) return;
+      if (e.key === "Tab" || e.key === "Enter" || e.key === " ") {
+        this.events.push({
+          type: "key",
+          t: this.now(),
+          trialId: this.currentTrialId,
+          nx: this.lastPoint ? this.lastPoint.nx : null,
+          ny: this.lastPoint ? this.lastPoint.ny : null,
+          speed: 0,
+          targetId: e.key,
+          targetLabel: `Key:${e.key}`
+        });
+      }
+    }
+
+    _closeActiveHover(t) {
+      if (!this.activeHover) return;
+      const duration = Math.max(0, t - this.activeHover.startT);
+      if (duration >= 40) {
+        this.hoverSpans.push({
+          trialId: this.activeHover.trialId,
+          targetId: this.activeHover.targetId,
+          targetLabel: this.activeHover.targetLabel,
+          startT: this.activeHover.startT,
+          endT: t,
+          duration
+        });
+      }
+      this.activeHover = null;
+    }
+
+    _emitUpdate() {
+      this.onTelemetryUpdate({
+        eventsCount: this.events.length,
+        elapsedMs: this.now()
+      });
+    }
+
+    exportData() {
+      const totalDuration = this.trials.reduce((acc, tr) => acc + tr.duration, 0);
+      return {
+        version: "1.0",
+        generatedAt: new Date().toISOString(),
+        isSample: false,
+        totalDuration,
+        trials: this.trials.map((t) => Object.assign({}, t)),
+        events: this.events.slice(),
+        clicks: this.clicks.slice(),
+        hoverSpans: this.hoverSpans.slice(),
+        selfReport: this.selfReport ? Object.assign({}, this.selfReport) : null
+      };
+    }
   }
+
 })(window);
