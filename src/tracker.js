@@ -363,4 +363,215 @@
     }
   }
 
+  /**
+   * Computes derived HCI metrics for either the entire session or a specific trialId.
+   */
+  function analyzeTelemetry(session, trialFilterId) {
+    const isAll = !trialFilterId || trialFilterId === "all";
+    const trials = isAll
+      ? session.trials
+      : session.trials.filter((t) => t.id === trialFilterId);
+
+    const events = isAll
+      ? session.events
+      : session.events.filter((e) => e.trialId === trialFilterId);
+
+    const clicks = isAll
+      ? session.clicks
+      : session.clicks.filter((c) => c.trialId === trialFilterId);
+
+    const hoverSpans = isAll
+      ? session.hoverSpans
+      : session.hoverSpans.filter((h) => h.trialId === trialFilterId);
+
+    const moves = events.filter((e) => e.type === "move" && e.nx !== null);
+
+    // Total distance & speed
+    let totalDistancePx = 0;
+    let speedSum = 0;
+    let speedSamples = 0;
+    let peakSpeedPx = 0;
+    let reversals = 0;
+    let prevDx = 0;
+
+    for (let i = 1; i < moves.length; i++) {
+      const a = moves[i - 1];
+      const b = moves[i];
+      if (a.trialId !== b.trialId) {
+        prevDx = 0;
+        continue;
+      }
+      const dx = (b.nx - a.nx) * REF_WIDTH;
+      const dy = (b.ny - a.ny) * REF_HEIGHT;
+      const dist = Math.hypot(dx, dy);
+      totalDistancePx += dist;
+      speedSum += b.speed || 0;
+      speedSamples += 1;
+      if ((b.speed || 0) > peakSpeedPx) peakSpeedPx = b.speed;
+
+      if (Math.abs(dx) > 4) {
+        if (prevDx !== 0 && Math.sign(dx) !== Math.sign(prevDx)) {
+          reversals++;
+        }
+        prevDx = dx;
+      }
+    }
+
+    const avgSpeedPx = speedSamples > 0 ? speedSum / speedSamples : 0;
+
+    // Hesitation / dwell clusters: pointer remains within 24px radius for >= 480ms
+    const hesitations = [];
+    let anchor = null;
+    const flushAnchor = () => {
+      if (!anchor) return;
+      const dur = anchor.endT - anchor.startT;
+      if (dur >= 480) {
+        hesitations.push({
+          trialId: anchor.trialId,
+          nx: anchor.nx,
+          ny: anchor.ny,
+          startT: anchor.startT,
+          endT: anchor.endT,
+          duration: dur
+        });
+      }
+      anchor = null;
+    };
+
+    for (let i = 0; i < events.length; i++) {
+      const ev = events[i];
+      if (anchor && ev.trialId !== anchor.trialId) {
+        flushAnchor();
+      }
+      if (ev.type === "leave") {
+        if (anchor) {
+          anchor.endT = Math.max(anchor.endT, ev.t);
+          flushAnchor();
+        }
+        continue;
+      }
+      if (ev.type === "click" && anchor && ev.nx !== null) {
+        const dist = Math.hypot((ev.nx - anchor.nx) * REF_WIDTH, (ev.ny - anchor.ny) * REF_HEIGHT);
+        if (dist <= 24) {
+          anchor.endT = Math.max(anchor.endT, ev.t);
+        } else {
+          anchor.endT = Math.max(anchor.endT, ev.t);
+          flushAnchor();
+        }
+        continue;
+      }
+      if (ev.type !== "move" || ev.nx === null) continue;
+
+      if (!anchor) {
+        anchor = { nx: ev.nx, ny: ev.ny, startT: ev.t, endT: ev.t, trialId: ev.trialId };
+        continue;
+      }
+      const dist = Math.hypot((ev.nx - anchor.nx) * REF_WIDTH, (ev.ny - anchor.ny) * REF_HEIGHT);
+      if (dist <= 24) {
+        anchor.endT = ev.t;
+      } else {
+        // Pointer remained at anchor while stationary until exiting the radius
+        anchor.endT = Math.max(anchor.endT, ev.t);
+        flushAnchor();
+        anchor = { nx: ev.nx, ny: ev.ny, startT: ev.t, endT: ev.t, trialId: ev.trialId };
+      }
+    }
+    flushAnchor();
+
+    // Aggregate hover durations by targetId + trial
+    const chosenSetByTrial = new Map();
+    session.trials.forEach((tr) => {
+      chosenSetByTrial.set(tr.id, new Set(tr.choiceIds || []));
+    });
+
+    const hoverByTarget = new Map();
+    let totalHoverMs = 0;
+    let ghostHoverMs = 0;
+    let chosenHoverMs = 0;
+
+    hoverSpans.forEach((span) => {
+      totalHoverMs += span.duration;
+      const chosenSet = chosenSetByTrial.get(span.trialId) || new Set();
+      const isChosen = chosenSet.has(span.targetId);
+      const isControl = Boolean(
+        span.targetId && (span.targetId.includes("confirm") || span.targetId.includes("slider"))
+      );
+      if (isChosen) chosenHoverMs += span.duration;
+      else if (!isControl) {
+        ghostHoverMs += span.duration;
+      }
+
+      const key = `${span.trialId}::${span.targetId}`;
+      const existing = hoverByTarget.get(key) || {
+        trialId: span.trialId,
+        targetId: span.targetId,
+        label: span.targetLabel,
+        duration: 0,
+        visits: 0,
+        isChosen,
+        isControl
+      };
+      existing.duration += span.duration;
+      existing.visits += 1;
+      hoverByTarget.set(key, existing);
+    });
+
+    const hoverBreakdown = Array.from(hoverByTarget.values()).sort((a, b) => b.duration - a.duration);
+
+    // Quadrant click distribution
+    const quadrants = { tl: 0, tr: 0, bl: 0, br: 0 };
+    clicks.forEach((c) => {
+      const right = c.nx >= 0.5;
+      const bottom = c.ny >= 0.5;
+      if (!right && !bottom) quadrants.tl++;
+      else if (right && !bottom) quadrants.tr++;
+      else if (!right && bottom) quadrants.bl++;
+      else quadrants.br++;
+    });
+
+    const durationMs = trials.reduce((acc, t) => acc + t.duration, 0);
+    const startT = trials.length ? trials[0].startT : 0;
+    const endT = trials.length ? trials[trials.length - 1].endT : durationMs;
+
+    // Path efficiency across trials (straight start->click vs actual path)
+    let straightTotal = 0;
+    trials.forEach((tr) => {
+      const trMoves = moves.filter((m) => m.trialId === tr.id);
+      if (trMoves.length >= 2) {
+        const first = trMoves[0];
+        const last = trMoves[trMoves.length - 1];
+        straightTotal += Math.hypot((last.nx - first.nx) * REF_WIDTH, (last.ny - first.ny) * REF_HEIGHT);
+      }
+    });
+    const pathEfficiency = totalDistancePx > 1 ? Math.min(1, straightTotal / totalDistancePx) : 1;
+
+    return {
+      scopeId: trialFilterId || "all",
+      trials,
+      events,
+      moves,
+      clicks,
+      hoverSpans,
+      hesitations,
+      hoverBreakdown,
+      quadrants,
+      metrics: {
+        durationMs,
+        startT,
+        endT,
+        totalDistancePx,
+        avgSpeedPx,
+        peakSpeedPx,
+        reversals,
+        hesitationCount: hesitations.length,
+        clickCount: clicks.length,
+        totalHoverMs,
+        chosenHoverMs,
+        ghostHoverMs,
+        ghostRatio: totalHoverMs > 0 ? ghostHoverMs / totalHoverMs : 0,
+        pathEfficiency
+      }
+    };
+  }
+
 })(window);
