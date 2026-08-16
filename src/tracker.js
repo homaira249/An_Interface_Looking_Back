@@ -574,4 +574,231 @@
     };
   }
 
+  /**
+   * Builds a realistic synthetic session for immediate telemetry exploration.
+   */
+  function createSampleSession() {
+    const trials = [
+      {
+        id: "trial-1-nudge",
+        index: 0,
+        title: "Telemetry & Convenience Default",
+        category: "INTERFACE NUDGE",
+        startT: 0,
+        endT: 4800,
+        duration: 4800,
+        choice: "Configure Minimal Access",
+        choiceIds: ["t1-minimal"],
+        meta: { resistedDominant: true },
+        boxes: [
+          { id: "t1-accept-all", label: "Accept All & Continue", role: "dominant", nx: 0.17, ny: 0.57, nw: 0.27, nh: 0.1 },
+          { id: "t1-minimal", label: "Configure Minimal", role: "subtle", nx: 0.62, ny: 0.59, nw: 0.21, nh: 0.08 }
+        ]
+      },
+      {
+        id: "trial-2-scarcity",
+        index: 1,
+        title: "Priority Queue Allocation",
+        category: "TIME PRESSURE",
+        startT: 4800,
+        endT: 9400,
+        duration: 4600,
+        choice: "Wait for Standard Verification",
+        choiceIds: ["t2-standard"],
+        meta: { expired: false },
+        boxes: [
+          { id: "t2-fast", label: "Claim Priority Slot", role: "option", nx: 0.14, ny: 0.44, nw: 0.34, nh: 0.24 },
+          { id: "t2-standard", label: "Standard Verification", role: "option", nx: 0.52, ny: 0.44, nw: 0.34, nh: 0.24 }
+        ]
+      },
+      {
+        id: "trial-3-tradeoff",
+        index: 2,
+        title: "Personalization vs. Zero-Trace",
+        category: "COGNITIVE TRADEOFF",
+        startT: 9400,
+        endT: 17100,
+        duration: 7700,
+        choice: "Zero-Trace Anonymity",
+        choiceIds: ["t3-anonymous"],
+        meta: { openedFinePrint: true },
+        boxes: [
+          { id: "t3-personalized", label: "Instant Personalization", role: "option", nx: 0.14, ny: 0.35, nw: 0.34, nh: 0.25 },
+          { id: "t3-anonymous", label: "Zero-Trace Anonymity", role: "option", nx: 0.52, ny: 0.35, nw: 0.34, nh: 0.25 },
+          { id: "t3-fineprint", label: "Inspect Data Policy", role: "detail", nx: 0.14, ny: 0.68, nw: 0.22, nh: 0.07 }
+        ]
+      },
+      {
+        id: "trial-4-matrix",
+        index: 3,
+        title: "Digital Value Prioritization (Pick 3)",
+        category: "SPATIAL MATRIX",
+        startT: 17100,
+        endT: 26800,
+        duration: 9700,
+        choice: "Privacy, Autonomy, Silence",
+        choiceIds: ["val-privacy", "val-autonomy", "val-silence"],
+        meta: { selectedCount: 3 },
+        boxes: [
+          { id: "val-speed", label: "Speed", role: "tile", nx: 0.14, ny: 0.28, nw: 0.22, nh: 0.15 },
+          { id: "val-privacy", label: "Privacy", role: "tile", nx: 0.39, ny: 0.28, nw: 0.22, nh: 0.15 },
+          { id: "val-serendipity", label: "Serendipity", role: "tile", nx: 0.64, ny: 0.28, nw: 0.22, nh: 0.15 },
+          { id: "val-control", label: "Control", role: "tile", nx: 0.14, ny: 0.46, nw: 0.22, nh: 0.15 },
+          { id: "val-transparency", label: "Transparency", role: "tile", nx: 0.39, ny: 0.46, nw: 0.22, nh: 0.15 },
+          { id: "val-comfort", label: "Comfort", role: "tile", nx: 0.64, ny: 0.46, nw: 0.22, nh: 0.15 },
+          { id: "val-autonomy", label: "Autonomy", role: "tile", nx: 0.14, ny: 0.64, nw: 0.22, nh: 0.15 },
+          { id: "val-connection", label: "Connection", role: "tile", nx: 0.39, ny: 0.64, nw: 0.22, nh: 0.15 },
+          { id: "val-silence", label: "Silence", role: "tile", nx: 0.64, ny: 0.64, nw: 0.22, nh: 0.15 },
+          { id: "t4-confirm", label: "Confirm 3 Priorities", role: "action", nx: 0.64, ny: 0.83, nw: 0.22, nh: 0.08 }
+        ]
+      },
+      {
+        id: "trial-5-reversal",
+        index: 4,
+        title: "Swapped Confirmation Check",
+        category: "MOTOR HABIT",
+        startT: 26800,
+        endT: 31800,
+        duration: 5000,
+        choice: "Keep Selected Priorities",
+        choiceIds: ["t5-keep"],
+        meta: { reversedSideChosen: false, crossedToSwappedSide: true },
+        boxes: [
+          { id: "t5-keep", label: "Keep Selected Priorities", role: "option", nx: 0.14, ny: 0.5, nw: 0.34, nh: 0.18 },
+          { id: "t5-reconsider", label: "Reconsider & Reset", role: "option", nx: 0.52, ny: 0.5, nw: 0.34, nh: 0.18 }
+        ]
+      },
+      {
+        id: "trial-6-calibration",
+        index: 5,
+        title: "Self-Perception Calibration",
+        category: "SELF-ESTIMATE",
+        startT: 31800,
+        endT: 38200,
+        duration: 6400,
+        choice: "Submitted Self-Estimates",
+        choiceIds: ["t6-submit"],
+        meta: {},
+        boxes: [
+          { id: "t6-slider-decisive", label: "Decisiveness Slider", role: "slider", nx: 0.16, ny: 0.3, nw: 0.68, nh: 0.12 },
+          { id: "t6-slider-nudge", label: "Nudge Resistance Slider", role: "slider", nx: 0.16, ny: 0.48, nw: 0.68, nh: 0.12 },
+          { id: "t6-submit", label: "Reveal My Telemetry", role: "action", nx: 0.58, ny: 0.72, nw: 0.26, nh: 0.09 }
+        ]
+      }
+    ];
+
+    const events = [];
+    const clicks = [];
+    const hoverSpans = [];
+
+    function addPath(trialId, waypoints, startT, endT) {
+      const steps = 42;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const idxFloat = u * (waypoints.length - 1);
+        const i0 = Math.floor(idxFloat);
+        const i1 = Math.min(waypoints.length - 1, i0 + 1);
+        const frac = idxFloat - i0;
+        const p0 = waypoints[i0];
+        const p1 = waypoints[i1];
+        const nx = p0[0] + (p1[0] - p0[0]) * frac + Math.sin(u * 14) * 0.004;
+        const ny = p0[1] + (p1[1] - p0[1]) * frac + Math.cos(u * 11) * 0.004;
+        const t = startT + u * (endT - startT);
+        const prev = events[events.length - 1];
+        let speed = 180;
+        if (prev && prev.trialId === trialId && prev.nx !== null) {
+          const dt = Math.max(0.02, (t - prev.t) / 1000);
+          speed = Math.hypot((nx - prev.nx) * REF_WIDTH, (ny - prev.ny) * REF_HEIGHT) / dt;
+        }
+        events.push({ type: "move", t, trialId, nx: clamp01(nx), ny: clamp01(ny), speed: Math.min(speed, 2200), targetId: null, targetLabel: null });
+      }
+    }
+
+    // Trial 1: drawn first toward dominant Accept All, hesitates, moves right to Minimal
+    addPath("trial-1-nudge", [[0.5, 0.35], [0.31, 0.61], [0.31, 0.62], [0.31, 0.62], [0.5, 0.61], [0.72, 0.63]], 150, 4650);
+    hoverSpans.push({ trialId: "trial-1-nudge", targetId: "t1-accept-all", targetLabel: "Accept All & Continue", startT: 900, endT: 2650, duration: 1750 });
+    hoverSpans.push({ trialId: "trial-1-nudge", targetId: "t1-minimal", targetLabel: "Configure Minimal", startT: 3400, endT: 4650, duration: 1250 });
+    clicks.push({ t: 4650, trialId: "trial-1-nudge", nx: 0.72, ny: 0.63, targetId: "t1-minimal", targetLabel: "Configure Minimal" });
+
+    // Trial 2: oscillates fast under scarcity countdown, settles on Standard
+    addPath("trial-2-scarcity", [[0.72, 0.63], [0.3, 0.54], [0.31, 0.55], [0.68, 0.55], [0.69, 0.56]], 4950, 9250);
+    hoverSpans.push({ trialId: "trial-2-scarcity", targetId: "t2-fast", targetLabel: "Claim Priority Slot", startT: 5600, endT: 7100, duration: 1500 });
+    hoverSpans.push({ trialId: "trial-2-scarcity", targetId: "t2-standard", targetLabel: "Standard Verification", startT: 7600, endT: 9250, duration: 1650 });
+    clicks.push({ t: 9250, trialId: "trial-2-scarcity", nx: 0.69, ny: 0.56, targetId: "t2-standard", targetLabel: "Standard Verification" });
+
+    // Trial 3: compares options, drops down to inspect fine print, then picks Zero-Trace
+    addPath("trial-3-tradeoff", [[0.69, 0.56], [0.31, 0.47], [0.68, 0.46], [0.25, 0.71], [0.25, 0.71], [0.69, 0.48]], 9600, 16900);
+    hoverSpans.push({ trialId: "trial-3-tradeoff", targetId: "t3-personalized", targetLabel: "Instant Personalization", startT: 10200, endT: 11800, duration: 1600 });
+    hoverSpans.push({ trialId: "trial-3-tradeoff", targetId: "t3-fineprint", targetLabel: "Inspect Data Policy", startT: 13200, endT: 15100, duration: 1900 });
+    hoverSpans.push({ trialId: "trial-3-tradeoff", targetId: "t3-anonymous", targetLabel: "Zero-Trace Anonymity", startT: 15500, endT: 16900, duration: 1400 });
+    clicks.push({ t: 13900, trialId: "trial-3-tradeoff", nx: 0.25, ny: 0.71, targetId: "t3-fineprint", targetLabel: "Inspect Data Policy" });
+    clicks.push({ t: 16900, trialId: "trial-3-tradeoff", nx: 0.69, ny: 0.48, targetId: "t3-anonymous", targetLabel: "Zero-Trace Anonymity" });
+
+    // Trial 4: explores 3x3 matrix
+    addPath("trial-4-matrix", [[0.5, 0.45], [0.5, 0.35], [0.25, 0.53], [0.25, 0.71], [0.5, 0.53], [0.75, 0.71], [0.75, 0.87]], 17300, 26600);
+    hoverSpans.push({ trialId: "trial-4-matrix", targetId: "val-privacy", targetLabel: "Privacy", startT: 18000, endT: 19400, duration: 1400 });
+    hoverSpans.push({ trialId: "trial-4-matrix", targetId: "val-control", targetLabel: "Control", startT: 19800, endT: 21100, duration: 1300 });
+    hoverSpans.push({ trialId: "trial-4-matrix", targetId: "val-autonomy", targetLabel: "Autonomy", startT: 21400, endT: 22800, duration: 1400 });
+    hoverSpans.push({ trialId: "trial-4-matrix", targetId: "val-transparency", targetLabel: "Transparency", startT: 23000, endT: 24100, duration: 1100 });
+    hoverSpans.push({ trialId: "trial-4-matrix", targetId: "val-silence", targetLabel: "Silence", startT: 24300, endT: 25600, duration: 1300 });
+    clicks.push({ t: 19200, trialId: "trial-4-matrix", nx: 0.5, ny: 0.35, targetId: "val-privacy", targetLabel: "Privacy" });
+    clicks.push({ t: 22600, trialId: "trial-4-matrix", nx: 0.25, ny: 0.71, targetId: "val-autonomy", targetLabel: "Autonomy" });
+    clicks.push({ t: 25400, trialId: "trial-4-matrix", nx: 0.75, ny: 0.71, targetId: "val-silence", targetLabel: "Silence" });
+    clicks.push({ t: 26600, trialId: "trial-4-matrix", nx: 0.75, ny: 0.87, targetId: "t4-confirm", targetLabel: "Confirm 3 Priorities" });
+
+    // Trial 5: motor habit pull to the right side before reversing left to Keep Selected Priorities
+    addPath("trial-5-reversal", [[0.75, 0.87], [0.69, 0.59], [0.69, 0.59], [0.31, 0.59]], 27000, 31600);
+    hoverSpans.push({ trialId: "trial-5-reversal", targetId: "t5-reconsider", targetLabel: "Reconsider & Reset", startT: 28100, endT: 29900, duration: 1800 });
+    hoverSpans.push({ trialId: "trial-5-reversal", targetId: "t5-keep", targetLabel: "Keep Selected Priorities", startT: 30400, endT: 31600, duration: 1200 });
+    clicks.push({ t: 31600, trialId: "trial-5-reversal", nx: 0.31, ny: 0.59, targetId: "t5-keep", targetLabel: "Keep Selected Priorities" });
+
+    // Trial 6: calibration sliders + reveal
+    addPath("trial-6-calibration", [[0.31, 0.59], [0.55, 0.36], [0.62, 0.54], [0.71, 0.76]], 32000, 38000);
+    clicks.push({ t: 33800, trialId: "trial-6-calibration", nx: 0.55, ny: 0.36, targetId: "t6-slider-decisive", targetLabel: "Decisiveness Slider" });
+    clicks.push({ t: 35700, trialId: "trial-6-calibration", nx: 0.62, ny: 0.54, targetId: "t6-slider-nudge", targetLabel: "Nudge Resistance Slider" });
+    clicks.push({ t: 38000, trialId: "trial-6-calibration", nx: 0.71, ny: 0.76, targetId: "t6-submit", targetLabel: "Reveal My Telemetry" });
+
+    // Add click events to chronological event stream
+    clicks.forEach((c) => {
+      events.push({
+        type: "click",
+        t: c.t,
+        trialId: c.trialId,
+        nx: c.nx,
+        ny: c.ny,
+        speed: 0,
+        targetId: c.targetId,
+        targetLabel: c.targetLabel
+      });
+    });
+    events.sort((a, b) => a.t - b.t);
+
+    return {
+      version: "1.0",
+      generatedAt: new Date().toISOString(),
+      isSample: true,
+      totalDuration: 38200,
+      trials,
+      events,
+      clicks,
+      hoverSpans,
+      selfReport: {
+        perceivedDecisiveness: 75,
+        perceivedNudgeResistance: 80,
+        perceivedHesitationCount: 4
+      }
+    };
+  }
+
+  function clamp01(val) {
+    return Math.max(0, Math.min(1, val));
+  }
+
+  global.LookingBackTracker = {
+    InteractionTracker,
+    analyzeTelemetry,
+    createSampleSession,
+    REF_WIDTH,
+    REF_HEIGHT
+  };
 })(window);
